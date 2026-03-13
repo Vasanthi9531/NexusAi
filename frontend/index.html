@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Nexus AI</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f2f2f2;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.card{
+width:380px;
+background:white;
+padding:40px;
+border-radius:12px;
+box-shadow:0 8px 25px rgba(0,0,0,0.1);
+text-align:center;
+}
+
+.logo{
+width:60px;
+margin-bottom:15px;
+}
+
+h2{
+margin:10px 0;
+}
+
+p{
+color:gray;
+margin-bottom:25px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border-radius:6px;
+border:1px solid #ccc;
+font-size:14px;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:6px;
+background:black;
+color:white;
+font-size:15px;
+cursor:pointer;
+margin-bottom:10px;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+.toggle-btn{
+background:none;
+color:#555;
+border:none;
+cursor:pointer;
+font-size:13px;
+}
+
+.forgot-btn{
+background:none;
+border:none;
+color:#007bff;
+font-size:13px;
+cursor:pointer;
+margin-bottom:15px;
+}
+
+.hidden{
+display:none;
+}
+
+.footer{
+margin-top:15px;
+font-size:12px;
+color:#999;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="card">
+
+<img src="https://cdn-icons-png.flaticon.com/512/4712/4712107.png" class="logo"/>
+
+<h2>Nexus AI</h2>
+
+<p id="form-title">Sign in to access the aggregator</p>
+
+
+<!-- LOGIN FORM -->
+
+<div id="login-form">
+
+<input type="email" id="login-email" placeholder="Email Address"/>
+
+<input type="password" id="login-password" placeholder="Password"/>
+
+<button onclick="login()">Sign In</button>
+
+<button class="forgot-btn" onclick="goToForgotPassword()">
+Forgot Password?
+</button>
+
+</div>
+
+
+<!-- REGISTER FORM -->
+
+<div id="register-form" class="hidden">
+
+<input type="text" id="register-username" placeholder="Username"/>
+
+<input type="email" id="register-email" placeholder="Email Address"/>
+
+<input type="password" id="register-password" placeholder="Password"/>
+
+<button onclick="register()">Register</button>
+
+</div>
+
+
+<button class="toggle-btn" onclick="toggleForm()">
+Don't have an account? Register
+</button>
+
+<div class="footer">
+NEXUS INTELLIGENCE SYSTEMS v1.0
+</div>
+
+</div>
+
+
+<script>
+
+const backendURL = "http://localhost:5000";
+
+
+/* ================= TOGGLE LOGIN / REGISTER ================= */
+
+function toggleForm(){
+
+const loginForm=document.getElementById("login-form");
+const registerForm=document.getElementById("register-form");
+const title=document.getElementById("form-title");
+const toggleBtn=document.querySelector(".toggle-btn");
+
+if(loginForm.classList.contains("hidden")){
+
+loginForm.classList.remove("hidden");
+registerForm.classList.add("hidden");
+
+title.innerText="Sign in to access the aggregator";
+toggleBtn.innerText="Don't have an account? Register";
+
+}else{
+
+loginForm.classList.add("hidden");
+registerForm.classList.remove("hidden");
+
+title.innerText="Create your Nexus AI account";
+toggleBtn.innerText="Already have an account? Sign In";
+
+}
+
+}
+
+
+/* ================= REDIRECT TO FORGOT PASSWORD PAGE ================= */
+
+function goToForgotPassword(){
+
+window.location.href="forgot-password.html";
+
+}
+
+
+/* ================= REGISTER ================= */
+
+async function register(){
+
+const username=document.getElementById("register-username").value.trim();
+const email=document.getElementById("register-email").value.trim();
+const password=document.getElementById("register-password").value.trim();
+
+if(!username || !email || !password){
+alert("Please fill all fields");
+return;
+}
+
+try{
+
+const res=await fetch(`${backendURL}/register`,{
+
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({name:username,email,password})
+
+});
+
+const data=await res.json();
+
+if(res.ok){
+
+alert(data.message || "Registered successfully!");
+
+document.getElementById("register-username").value="";
+document.getElementById("register-email").value="";
+document.getElementById("register-password").value="";
+
+toggleForm();
+
+}else{
+
+alert(data.message || "Registration failed");
+
+}
+
+}catch(error){
+
+alert("Server error. Make sure backend is running.");
+
+}
+
+}
+
+
+
+/* ================= LOGIN ================= */
+
+async function login(){
+
+const email=document.getElementById("login-email").value.trim();
+const password=document.getElementById("login-password").value.trim();
+
+if(!email || !password){
+alert("Please fill all fields");
+return;
+}
+
+try{
+
+const res=await fetch(`${backendURL}/login`,{
+
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({email,password})
+
+});
+
+const data=await res.json();
+
+if(res.ok && data.token){
+
+localStorage.setItem("token",data.token);
+
+alert("Login Successful!");
+
+window.location.href="dashboard.html";
+
+}else{
+
+alert(data.message || "Invalid credentials");
+
+}
+
+}catch(error){
+
+alert("Server error. Make sure backend is running.");
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
